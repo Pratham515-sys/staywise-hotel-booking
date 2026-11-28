@@ -1,0 +1,22 @@
+<section class="container page-shell">
+  <div class="page-heading"><span class="eyebrow eyebrow-green">YOUR GETAWAY IS TAKING SHAPE</span><h1 class="mt-2">Request a reservation</h1><p>Choose your dates and review the details before sending your request.</p></div>
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-5"><div class="booking-summary">
+      <span class="eyebrow">YOUR ROOM</span><h2 class="h3 mt-3 text-white"><%= @room.name %></h2><p><i class="bi bi-building"></i> <%= @room.hotel.name %><br><i class="bi bi-geo-alt"></i> <%= @room.hotel.location %></p>
+      <hr class="border-light opacity-25"><p class="mb-1"><i class="bi bi-people"></i> Up to <%= pluralize(@room.capacity, "guest") %></p>
+      <% if @room.amenities.any? %><div class="d-flex flex-wrap gap-2 mt-3"><% @room.amenities.each do |amenity| %><span class="badge text-bg-light"><%= amenity.name %></span><% end %></div><% end %>
+      <div class="mt-4"><strong class="fs-3">$<%= number_with_precision(@room.price, precision: 2) %></strong><span class="text-white-50"> / night</span></div>
+      <p class="small mt-2 mb-0">Your total will be calculated from the dates you select.</p>
+    </div></div>
+    <div class="col-lg-7"><div class="surface-card p-4 p-md-5">
+      <h2 class="h4 fw-bold mb-1">When would you like to stay?</h2><p class="text-secondary small mb-4">Reservations are subject to availability.</p>
+      <%= form_with model: @booking do |f| %>
+        <% if @booking.errors.any? %><div class="alert alert-danger"><strong>Please review your reservation:</strong><ul class="mb-0 mt-2"><% @booking.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div><% end %>
+        <%= f.hidden_field :room_id, value: @room.id %>
+        <div class="row g-3"><div class="col-sm-6"><%= f.label :check_in, "Check-in", class: "form-label" %><%= f.date_field :check_in, class: "form-control", min: Date.current, required: true, value: @booking.check_in %></div><div class="col-sm-6"><%= f.label :check_out, "Check-out", class: "form-label" %><%= f.date_field :check_out, class: "form-control", min: Date.current + 1, required: true, value: @booking.check_out %></div></div>
+        <div class="d-flex flex-column flex-sm-row gap-2 mt-4"><%= f.submit "Send reservation request", class: "btn btn-brand" %><%= link_to "Back to property", hotel_path(@room.hotel), class: "btn btn-outline-brand" %></div>
+        <p class="text-secondary small mt-3 mb-0"><i class="bi bi-shield-check text-success"></i> Your dates and price will be checked before your request is saved.</p>
+      <% end %>
+    </div></div>
+  </div>
+</section>

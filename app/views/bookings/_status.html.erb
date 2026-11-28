@@ -1,0 +1,17 @@
+<div id="booking_status_<%= booking.id %>">
+  <% if defined?(admin) && admin %>
+    <%= form_with url: update_status_booking_path(booking), method: :patch, data: { turbo: true } do |f| %>
+      <div class="d-flex gap-1 align-items-center">
+        <%= f.select :status, Booking::STATUSES.map { |s| [s.capitalize, s] },
+            { selected: booking.status },
+            class: "form-select form-select-sm",
+            style: "width:120px;",
+            onchange: "this.form.requestSubmit()" %>
+      </div>
+    <% end %>
+  <% else %>
+    <span class="badge text-bg-<%= booking.status == 'confirmed' ? 'success' : booking.status == 'cancelled' ? 'secondary' : 'warning' %>">
+      <%= booking.status.capitalize %>
+    </span>
+  <% end %>
+</div>

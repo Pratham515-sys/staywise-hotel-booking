@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Staywise — Find your next stay" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#123c35">
+    <meta name="description" content="Discover thoughtful stays and book your next getaway with Staywise.">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg site-nav sticky-top">
+      <div class="container">
+        <%= link_to root_path, class: "navbar-brand" do %>
+          <span class="brand-mark"><i class="bi bi-compass-fill"></i></span> staywise
+        <% end %>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            <li class="nav-item"><%= link_to "Explore stays", hotels_path, class: "nav-link" %></li>
+            <% if user_signed_in? %>
+              <% if current_user.admin? %><li class="nav-item"><%= link_to "Dashboard", admin_dashboard_path, class: "nav-link" %></li><% end %>
+              <li class="nav-item"><%= link_to "My trips", bookings_path, class: "nav-link" %></li>
+              <li class="nav-item nav-user"><span class="user-avatar"><%= current_user.email.first.upcase %></span><span class="small fw-semibold"><%= current_user.email.split("@").first %></span></li>
+              <li class="nav-item"><%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn-outline-dark btn-sm" %></li>
+            <% else %>
+              <li class="nav-item"><%= link_to "Sign in", new_user_session_path, class: "nav-link" %></li>
+              <li class="nav-item"><%= link_to "Create account", new_user_registration_path, class: "btn btn-brand btn-sm" %></li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="site-main">
+      <div class="container">
+        <% flash.each do |type, message| %>
+          <div class="alert <%= type == "notice" ? "alert-success" : "alert-danger" %> alert-dismissible fade show flash-message" role="alert">
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+      </div>
+      <%= yield %>
+    </main>
+    <footer class="site-footer">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <span><strong>staywise</strong> <span class="text-muted">· Find a place that feels like yours.</span></span>
+        <span class="text-muted">Made for better getaways.</span>
+      </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

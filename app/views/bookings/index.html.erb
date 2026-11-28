@@ -1,0 +1,18 @@
+<section class="container page-shell">
+  <div class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3"><div><span class="eyebrow eyebrow-green">YOUR TRAVEL, ALL IN ONE PLACE</span><h1 class="mt-2"><%= current_user.admin? ? "Reservations" : "My trips" %></h1><p class="mb-0"><%= current_user.admin? ? "Review guest stays and keep reservation details up to date." : "Keep track of your upcoming stays and past getaways." %></p></div><% unless current_user.admin? %><%= link_to "Explore stays", hotels_path, class: "btn btn-brand" %><% end %></div>
+  <% if @bookings.any? %>
+    <div class="d-flex flex-column gap-3">
+      <% @bookings.each do |booking| %>
+        <article class="surface-card p-3 p-md-4" id="booking_<%= booking.id %>"><div class="row align-items-center g-3">
+          <div class="col-md-4"><span class="rating"><i class="bi bi-building"></i> <%= booking.room.hotel.name %></span><h2 class="h5 fw-bold mt-2 mb-1"><%= booking.room.name %></h2><span class="text-secondary small"><i class="bi bi-geo-alt"></i> <%= booking.room.hotel.location %></span><% if current_user.admin? %><span class="d-block text-secondary small mt-1"><i class="bi bi-person"></i> <%= booking.user.email %></span><% end %></div>
+          <div class="col-6 col-md-2"><span class="text-secondary small d-block">CHECK-IN</span><strong><%= l(booking.check_in, format: :long) %></strong></div>
+          <div class="col-6 col-md-2"><span class="text-secondary small d-block">CHECK-OUT</span><strong><%= l(booking.check_out, format: :long) %></strong><span class="d-block text-secondary small"><%= pluralize((booking.check_out - booking.check_in).to_i, "night") %></span></div>
+          <div class="col-6 col-md-2"><span class="text-secondary small d-block">TOTAL</span><strong>$<%= number_with_precision(booking.total_price, precision: 2) %></strong><div class="mt-1"><%= render "bookings/status", booking: booking, admin: current_user.admin? %></div></div>
+          <div class="col-6 col-md-2 text-md-end"><%= link_to "View details", booking_path(booking), class: "btn btn-outline-brand btn-sm" %></div>
+        </div></article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state"><span class="empty-icon"><i class="bi bi-suitcase"></i></span><h3><%= current_user.admin? ? "No reservations yet" : "Your next trip is out there" %></h3><p><%= current_user.admin? ? "New guest reservations will show up here." : "When you book a room, all your trip details will live here." %></p><% unless current_user.admin? %><%= link_to "Find a stay", hotels_path, class: "btn btn-brand" %><% end %></div>
+  <% end %>
+</section>

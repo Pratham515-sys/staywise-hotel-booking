@@ -1,0 +1,58 @@
+<section class="hero-wrap">
+  <div class="container">
+    <div class="hero-panel">
+      <div class="hero-copy">
+        <span class="eyebrow"><i class="bi bi-stars"></i> YOUR NEXT GOOD STORY STARTS HERE</span>
+        <h1>Find a stay<br><em>worth the trip.</em></h1>
+        <p>Thoughtful places, memorable moments, and room to make the getaway your own.</p>
+        <%= form_with url: hotels_path, method: :get, class: "search-panel" do |f| %>
+          <label class="search-field"><i class="bi bi-geo-alt"></i><span><small>DESTINATION</small><%= f.search_field :q, value: params[:q], placeholder: "City, hotel, or region", aria: { label: "Search destinations" } %></span></label>
+          <label class="search-field search-rating"><i class="bi bi-star"></i><span><small>HOTEL RATING</small><%= f.select :stars, [["Any rating", ""], ["5 stars", 5], ["4 stars", 4], ["3 stars", 3], ["2 stars", 2], ["1 star", 1]], { selected: params[:stars] }, aria: { label: "Hotel rating" } %></span></label>
+          <%= f.submit "Explore stays", class: "btn btn-brand search-submit" %>
+        <% end %>
+        <div class="hero-trust"><span><i class="bi bi-shield-check"></i> Secure reservations</span><span><i class="bi bi-heart"></i> Places picked with care</span></div>
+      </div>
+      <div class="hero-art" role="img" aria-label="A peaceful coastal hotel at sunset">
+        <div class="hero-note"><span class="note-icon"><i class="bi bi-sun"></i></span><span><strong>Make room for somewhere new</strong><small>Handpicked stays for every kind of escape</small></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section-space" id="stays">
+  <div class="section-heading">
+    <div><span class="eyebrow eyebrow-green">A GOOD PLACE TO BEGIN</span><h2>Stays to remember</h2><p>Find the right place for wherever life takes you.</p></div>
+    <% if user_signed_in? && current_user.admin? %><%= link_to "Add a hotel", new_hotel_path, class: "btn btn-outline-brand" %><% end %>
+  </div>
+  <% if @hotels.any? %>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+      <% @hotels.each do |hotel| %>
+        <div class="col">
+          <article class="stay-card h-100">
+            <%= link_to hotel_path(hotel), class: "stay-image-link", aria: { label: "Explore #{hotel.name}" } do %>
+              <div class="stay-image stay-image-<%= (hotel.id % 6) + 1 %>"><span class="image-location"><i class="bi bi-geo-alt-fill"></i> <%= hotel.location %></span></div>
+            <% end %>
+            <div class="stay-content">
+              <div class="d-flex justify-content-between align-items-start gap-2"><h3><%= link_to hotel.name, hotel_path(hotel), class: "stay-title" %></h3><span class="rating"><i class="bi bi-star-fill"></i> <%= hotel.stars %>.0</span></div>
+              <p class="stay-description"><%= truncate(hotel.description.presence || "A welcoming place to slow down, settle in, and enjoy your stay.", length: 112) %></p>
+              <div class="stay-meta"><span><i class="bi bi-door-open"></i> <%= pluralize(hotel.rooms.count, "room") %></span><%= link_to "Explore property", hotel_path(hotel), class: "stay-link" %></div>
+              <% if user_signed_in? && current_user.admin? %>
+                <div class="admin-actions"><%= link_to "Edit", edit_hotel_path(hotel), class: "small" %><%= button_to "Delete", hotel_path(hotel), method: :delete, form: { data: { turbo_confirm: "Delete this property and its rooms?" } }, class: "small link-danger border-0 bg-transparent" %></div>
+              <% end %>
+            </div>
+          </article>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state"><span class="empty-icon"><i class="bi bi-compass"></i></span><h3>No stays found</h3><p>Try a different destination or clear the rating filter.</p><%= link_to "Clear filters", hotels_path, class: "btn btn-outline-brand" %></div>
+  <% end %>
+</section>
+
+<section class="container pb-5">
+  <div class="promise-strip row g-4">
+    <div class="col-md-4"><div class="promise-item"><span><i class="bi bi-search-heart"></i></span><div><strong>Find your kind of place</strong><p>Browse welcoming properties for city breaks, coastlines, and quiet escapes.</p></div></div></div>
+    <div class="col-md-4"><div class="promise-item"><span><i class="bi bi-calendar2-check"></i></span><div><strong>Book with confidence</strong><p>See your dates, nightly rate, and trip total before you send a request.</p></div></div></div>
+    <div class="col-md-4"><div class="promise-item"><span><i class="bi bi-suit-heart"></i></span><div><strong>Keep every trip together</strong><p>Your reservations and their latest status are easy to find in one place.</p></div></div></div>
+  </div>
+</section>

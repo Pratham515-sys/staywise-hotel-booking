@@ -1,0 +1,15 @@
+<section class="container-fluid page-shell">
+  <div class="page-heading d-flex justify-content-between align-items-end"><div><span class="eyebrow eyebrow-green">STAYWISE OPERATIONS</span><h1 class="mt-2">Welcome back, <%= current_user.email.split("@").first %></h1><p class="mb-0">A snapshot of your properties and reservations.</p></div><%= link_to "Add a property", new_hotel_path, class: "btn btn-brand" %></div>
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-xl-3"><div class="stat-card"><span>Properties</span><strong><%= @hotels_count %></strong><div class="text-secondary small"><i class="bi bi-building text-success"></i> Listed properties</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><span>Rooms</span><strong><%= @rooms_count %></strong><div class="text-secondary small"><i class="bi bi-door-open text-success"></i> Across all properties</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><span>Reservations</span><strong><%= @bookings_count %></strong><div class="text-secondary small"><i class="bi bi-calendar-check text-success"></i> All-time requests</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><span>Guest accounts</span><strong><%= @users_count %></strong><div class="text-secondary small"><i class="bi bi-people text-success"></i> Registered accounts</div></div></div>
+  </div>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><div><h2 class="h4 fw-bold mb-1">Recent reservations</h2><p class="text-secondary small mb-0">Review and update guest booking requests.</p></div><%= link_to "Manage all reservations", bookings_path, class: "stay-link small" %></div>
+  <% if @bookings.any? %>
+    <div class="surface-card p-2 p-md-3"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Guest</th><th>Property & room</th><th>Stay dates</th><th>Total</th><th>Status</th><th>Requested</th></tr></thead><tbody>
+      <% @bookings.each do |booking| %><tr id="booking_<%= booking.id %>"><td><strong><%= booking.user.email %></strong></td><td><%= booking.room.hotel.name %><span class="d-block text-secondary small"><%= booking.room.name %></span></td><td><%= l(booking.check_in, format: :short) %> – <%= l(booking.check_out, format: :short) %><span class="d-block text-secondary small"><%= pluralize((booking.check_out - booking.check_in).to_i, "night") %></span></td><td class="fw-bold">$<%= number_with_precision(booking.total_price, precision: 2) %></td><td><%= render "bookings/status", booking: booking, admin: true %></td><td class="text-secondary"><%= l(booking.created_at.to_date, format: :short) %></td></tr><% end %>
+    </tbody></table></div></div>
+  <% else %><div class="empty-state"><span class="empty-icon"><i class="bi bi-calendar2-check"></i></span><h3>No reservations yet</h3><p>New guest requests will appear here.</p></div><% end %>
+</section>
