@@ -5,8 +5,10 @@ class Booking < ApplicationRecord
   belongs_to :room
 
   validates :check_in, :check_out, :status, presence: true
+  validates :guests, numericality: { only_integer: true, in: 1..12 }
   validates :status, inclusion: { in: STATUSES }
   validate :dates_are_valid, on: :create
+  validate :guest_count_fits_room
   validate :room_is_available_for_dates, if: -> { status != "cancelled" && (new_record? || will_save_change_to_check_in? || will_save_change_to_check_out? || will_save_change_to_room_id? || will_save_change_to_status?) }
 
   before_validation :set_total_price, if: -> { check_in.present? && check_out.present? && room.present? && (new_record? || will_save_change_to_check_in? || will_save_change_to_check_out? || will_save_change_to_room_id?) }
@@ -18,6 +20,13 @@ class Booking < ApplicationRecord
 
     errors.add(:check_in, "cannot be in the past") if check_in < Date.current
     errors.add(:check_out, "must be after check-in") if check_out <= check_in
+  end
+
+  def guest_count_fits_room
+    return unless room && guests.present?
+    return if guests <= room.capacity
+
+    errors.add(:guests, "cannot exceed this room's capacity of #{room.capacity}")
   end
 
   def room_is_available_for_dates

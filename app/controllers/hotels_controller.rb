@@ -4,13 +4,17 @@ class HotelsController < ApplicationController
   load_and_authorize_resource
 
   def index
-    @hotels = Hotel.includes(:rooms).order(:name)
-    @hotels = @hotels.where("name LIKE :query OR location LIKE :query", query: "%#{Hotel.sanitize_sql_like(params[:q].to_s.strip)}%") if params[:q].present?
-    @hotels = @hotels.where(stars: params[:stars]) if params[:stars].present? && (1..5).cover?(params[:stars].to_i)
+    @stay_search = StaySearch.new(params)
+    @hotels = @stay_search.hotels(Hotel.includes(:rooms)).order(:name)
   end
 
   def show
-    @rooms = @hotel.rooms.includes(:amenities).order(:price)
+    @stay_search = StaySearch.new(params)
+    @rooms = if current_user&.admin? && !@stay_search.availability_selected?
+      @hotel.rooms.includes(:amenities).order(:price)
+    else
+      @stay_search.rooms(@hotel.rooms.includes(:amenities)).order(:price)
+    end
   end
 
   def new

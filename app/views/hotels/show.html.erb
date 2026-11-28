@@ -1,25 +1,26 @@
 <section class="container page-shell">
   <div class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
-    <div><%= link_to "← All stays", hotels_path, class: "stay-link small" %><h1 class="mt-3 mb-2"><%= @hotel.name %></h1><p class="mb-2"><i class="bi bi-geo-alt-fill text-success"></i> <%= @hotel.location %></p><div class="stars"><% @hotel.stars.times do %><i class="bi bi-star-fill"></i><% end %><span class="text-muted small ms-2"><%= @hotel.stars %>-star property</span></div></div>
+    <div><%= link_to "Back to all stays", hotels_path, class: "stay-link small" %><h1 class="mt-3 mb-2"><%= @hotel.name %></h1><p class="mb-2"><i class="bi bi-geo-alt-fill text-success"></i> <%= @hotel.location %></p><div class="stars"><% @hotel.stars.times do %><i class="bi bi-star-fill"></i><% end %><span class="text-muted small ms-2"><%= @hotel.stars %>-star property</span></div></div>
     <% if user_signed_in? && current_user.admin? %><%= link_to "Add a room", new_hotel_room_path(@hotel), class: "btn btn-brand" %><% end %>
   </div>
   <% if @hotel.description.present? %><p class="text-secondary mb-4" style="max-width:760px"><%= @hotel.description %></p><% end %>
+  <% if @stay_search.error.present? %><div class="alert alert-warning"><%= @stay_search.error %> <%= link_to "Update search", hotels_path, class: "alert-link" %>.</div><% elsif @stay_search.availability_selected? %><div class="search-context mb-4"><i class="bi bi-check-circle"></i> Showing rooms matching your search<% if @stay_search.guests %> for <%= pluralize(@stay_search.guests, "guest") %><% end %><% if @stay_search.check_in && @stay_search.check_out %> from <%= l(@stay_search.check_in, format: :long) %> to <%= l(@stay_search.check_out, format: :long) %><% end %>.</div><% end %>
   <div class="section-heading mt-5"><div><span class="eyebrow eyebrow-green">MAKE YOURSELF AT HOME</span><h2>Choose your room</h2><p>Every room has its own way of making a good trip better.</p></div></div>
   <% if @rooms.any? %>
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
       <% @rooms.each do |room| %>
         <div class="col"><article class="surface-card room-card h-100 d-flex flex-column">
-          <div class="d-flex justify-content-between"><span class="rating"><i class="bi bi-house"></i> ROOM</span><span class="text-success small fw-semibold"><i class="bi bi-check-circle"></i> Available</span></div>
+          <div class="d-flex justify-content-between"><span class="rating"><i class="bi bi-house"></i> ROOM</span><span class="<%= room.available? ? "text-success" : "text-secondary" %> small fw-semibold"><i class="bi bi-<%= room.available? ? "check-circle" : "slash-circle" %>"></i> <%= room.available? ? "Available" : "Not bookable" %></span></div>
           <h3 class="h5 mt-3 fw-bold"><%= room.name %></h3>
           <p class="text-secondary small mb-3"><i class="bi bi-people"></i> Up to <%= pluralize(room.capacity, "guest") %></p>
           <% if room.amenities.any? %><div class="d-flex flex-wrap gap-2 mb-3"><% room.amenities.each do |amenity| %><span class="badge text-bg-light border"><%= amenity.name %></span><% end %></div><% end %>
-          <div class="mt-auto d-flex align-items-end justify-content-between pt-3 border-top"><div><span class="price">$<%= number_with_precision(room.price, precision: 2) %></span><span class="text-secondary small"> / night</span></div><%= link_to "View details", hotel_room_path(@hotel, room), class: "stay-link small" %></div>
-          <%= link_to "Check availability", new_booking_path(room_id: room.id), class: "btn btn-brand w-100 mt-3" %>
+          <div class="mt-auto d-flex align-items-end justify-content-between pt-3 border-top"><div><span class="price">$<%= number_with_precision(room.price, precision: 2) %></span><span class="text-secondary small"> / night</span></div><%= link_to "View details", hotel_room_path(@hotel, room, @stay_search.booking_params), class: "stay-link small" %></div>
+          <% if room.available? %><%= link_to "Check availability", new_booking_path({ room_id: room.id }.merge(@stay_search.booking_params)), class: "btn btn-brand w-100 mt-3" %><% else %><button class="btn btn-outline-secondary w-100 mt-3" disabled>Currently unavailable</button><% end %>
           <% if user_signed_in? && current_user.admin? %><div class="d-flex gap-3 mt-3"><%= link_to "Edit room", edit_hotel_room_path(@hotel, room), class: "small" %><%= button_to "Remove", hotel_room_path(@hotel, room), method: :delete, form: { data: { turbo_confirm: "Remove this room?" } }, class: "small link-danger border-0 bg-transparent" %></div><% end %>
         </article></div>
       <% end %>
     </div>
   <% else %>
-    <div class="empty-state"><span class="empty-icon"><i class="bi bi-door-closed"></i></span><h3>Rooms coming soon</h3><p>There aren't any bookable rooms at this property right now.</p></div>
+    <div class="empty-state"><span class="empty-icon"><i class="bi bi-door-closed"></i></span><h3><%= @stay_search.availability_selected? ? "No rooms match this search" : "Rooms coming soon" %></h3><p><%= @stay_search.availability_selected? ? "Try different dates or a smaller guest count." : "There aren't any bookable rooms at this property right now." %></p><% if @stay_search.availability_selected? %><%= link_to "Clear search", hotel_path(@hotel), class: "btn btn-outline-brand" %><% end %></div>
   <% end %>
 </section>

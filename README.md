@@ -5,11 +5,13 @@ Staywise is a full-stack hotel discovery and booking application built with Ruby
 ## Product highlights
 
 - Responsive hotel discovery with destination and rating filters
+- Availability search by travel dates and guest count
 - Property pages with room capacity, amenities, nightly rates, and booking entry points
 - Account registration, sign-in, password recovery, and profile management with Devise
 - Reservation requests with date validation, overlap prevention, nightly price totals, and cancellation
 - Customer trip history and booking detail pages
 - Role-protected admin dashboard with catalogue management and booking status controls
+- Reservation guest counts validated against room capacity
 - Accessible responsive navigation, clear empty states, inline validation, and reduced-motion support
 - SQLite development database, Docker support, CI workflow, Brakeman, Bundler Audit, and RuboCop tooling
 
@@ -87,6 +89,10 @@ Before publishing, review `.gitignore` and ensure no secret keys, local database
 - Add property image uploads through Active Storage
 - Add payment integration and transactional inventory locking before accepting real payments
 - Configure production email, monitoring, and a production database
+
+## Interview preparation
+
+See [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) for a demo path, architecture overview, booking-rule walkthrough, design tradeoffs, and an honest list of current limitations.
 
 ## License
 

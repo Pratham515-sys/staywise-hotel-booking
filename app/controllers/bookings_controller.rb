@@ -13,7 +13,8 @@ class BookingsController < ApplicationController
     @room = Room.find(params[:room_id])
     return redirect_to hotel_path(@room.hotel), alert: "This room is not currently available." unless @room.available?
 
-    @booking = Booking.new(room: @room)
+    stay_search = StaySearch.new(params)
+    @booking = Booking.new(room: @room, check_in: stay_search.check_in, check_out: stay_search.check_out, guests: stay_search.guests || 1)
   end
 
   def create
@@ -65,6 +66,6 @@ class BookingsController < ApplicationController
   end
 
   def booking_params
-    params.require(:booking).permit(:room_id, :check_in, :check_out)
+    params.require(:booking).permit(:room_id, :check_in, :check_out, :guests)
   end
 end
